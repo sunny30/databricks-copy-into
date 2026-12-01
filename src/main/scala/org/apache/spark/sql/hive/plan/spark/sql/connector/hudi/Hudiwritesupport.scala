@@ -12,7 +12,7 @@ import org.apache.hudi.common.util.{Option => HoodieOption}
 import org.apache.hudi.config.{HoodieIndexConfig, HoodieWriteConfig}
 import org.apache.hudi.index.HoodieIndex
 import org.apache.spark.sql.SparkSession
-import org.apache.spark.sql.avro.AvroSerializer
+import org.apache.spark.sql.avro.{AvroSerializer, SchemaConverters}
 import org.apache.spark.sql.catalyst.InternalRow
 import org.apache.spark.sql.connector.write._
 import org.apache.spark.sql.sources.Filter
@@ -283,9 +283,7 @@ object HudiWriteConfigBuilder {
              tableProps: Map[String, String],
              schema: StructType
            ): HoodieWriteConfig = {
-    val avroSchema = AvroConversionUtils.convertStructTypeToAvroSchema(
-      schema, "hudi_record", "hoodie"
-    )
+    val avroSchema = SchemaConverters.toAvroType(schema, nullable = false, "hudi_record", "hoodie")
 
     HoodieWriteConfig.newBuilder()
       .withPath(metaClient.getBasePath.toString)

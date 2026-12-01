@@ -1,8 +1,9 @@
 package org.apache.spark.sql.hive.plan.spark.sql.connector.hudi
 
 
-import org.apache.hudi.AvroConversionUtils
+import org.apache.hudi.{AvroConversionUtils, HoodieSchemaConversionUtils}
 import org.apache.hudi.common.model.HoodieTableType
+import org.apache.hudi.common.schema.HoodieSchema
 import org.apache.hudi.common.table.HoodieTableMetaClient
 import org.apache.hudi.common.table.TableSchemaResolver
 import org.apache.spark.sql.SparkSession
@@ -82,8 +83,8 @@ class MultiCatalogHudiTable(
   private def resolveSchemaFromTimeline(): Option[StructType] =
     scala.util.Try {
       val resolver = new TableSchemaResolver(metaClient)
-      AvroConversionUtils.convertAvroSchemaToStructType(
-        resolver.getTableAvroSchemaWithoutMetadataFields
+      HoodieSchemaConversionUtils.convertHoodieSchemaToStructType(
+        resolver.getTableSchema(false) // without _hoodie_* fields
       )
     }.toOption
 
@@ -91,8 +92,8 @@ class MultiCatalogHudiTable(
   private def resolveSchemaWithMetaFromTimeline(): Option[StructType] =
     scala.util.Try {
       val resolver = new TableSchemaResolver(metaClient)
-      AvroConversionUtils.convertAvroSchemaToStructType(
-        resolver.getTableAvroSchema(false)
+      HoodieSchemaConversionUtils.convertHoodieSchemaToStructType(
+        resolver.getTableSchema(true) // with _hoodie_* fields
       )
     }.toOption
 

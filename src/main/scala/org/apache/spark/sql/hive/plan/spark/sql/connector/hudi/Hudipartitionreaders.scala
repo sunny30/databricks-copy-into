@@ -22,6 +22,9 @@ import org.apache.spark.sql.execution.datasources.parquet.ParquetReadSupport
 import org.apache.spark.sql.internal.SQLConf
 import org.apache.spark.sql.types.StructType
 import org.apache.spark.util.SerializableConfiguration
+import org.apache.avro.Schema
+import org.apache.hudi.common.schema.HoodieSchema
+import org.apache.spark.sql.avro.SchemaConverters
 
 import java.{util => ju}
 import scala.collection.JavaConverters._
@@ -169,11 +172,12 @@ class HudiMORPartitionReader(
 
   // Writer schema: full table schema (including meta fields) used by log records
   private val writerAvroSchema: Schema =
-    AvroConversionUtils.convertStructTypeToAvroSchema(fullSchema, "hudi_record", "hoodie")
+    SchemaConverters.toAvroType(fullSchema, nullable = false, "hudi_record", "hoodie")
 
   // Reader schema: projected schema requested by the scan
   private val readerAvroSchema: Schema =
-    AvroConversionUtils.convertStructTypeToAvroSchema(readSchema, "hudi_record", "hoodie")
+    SchemaConverters.toAvroType(readSchema, nullable = false, "hudi_record", "hoodie")
+
 
   /**
    * Spark 3.5.0 AvroDeserializer:
@@ -327,7 +331,7 @@ class HudiMORPartitionReader(
       .withStorage(storage)                              // Hudi 1.0.1: replaces withFileSystem
       .withBasePath(new StoragePath(tableBasePath)) // Hudi 1.0.1: HoodieStoragePath
       .withLogFilePaths(partition.logPaths.toList.asJava) // List<String>
-      .withReaderSchema(writerAvroSchema)
+      .withReaderSchema(HoodieSchema.fromAvroSchema(writerAvroSchema))
       .withLatestInstantTime(partition.latestInstantTime)
       .withMaxMemorySizeInBytes(maxMemory)
       .withReverseReader(false)

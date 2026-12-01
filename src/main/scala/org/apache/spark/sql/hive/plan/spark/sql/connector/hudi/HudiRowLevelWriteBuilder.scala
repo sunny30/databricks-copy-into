@@ -11,7 +11,7 @@ import org.apache.hudi.common.table.timeline.HoodieTimeline
 import org.apache.hudi.common.util.{Option => HoodieOption}
 import org.apache.hudi.config.HoodieWriteConfig
 import org.apache.spark.sql.{Dataset, Row, SparkSession}
-import org.apache.spark.sql.avro.AvroSerializer
+import org.apache.spark.sql.avro.{AvroSerializer, SchemaConverters}
 import org.apache.spark.sql.catalyst.InternalRow
 import org.apache.spark.sql.connector.catalog.Identifier
 import org.apache.spark.sql.connector.distributions.{Distribution, Distributions}
@@ -213,7 +213,8 @@ class HudiRowLevelDataWriter(
                               recordKeyField: String
                             ) extends DataWriter[InternalRow] {
 
-  private val avroSchema     = AvroConversionUtils.convertStructTypeToAvroSchema(schema, "hudi_record", "hoodie")
+  private val avroSchema     = SchemaConverters.toAvroType(schema, nullable = false, "hudi_record", "hoodie")
+
   private val avroSerializer = new AvroSerializer(schema, avroSchema, nullable = false)
 
   private val hasMeta = schema.fieldNames.contains("_hoodie_record_key")
