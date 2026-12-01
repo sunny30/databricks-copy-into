@@ -19,7 +19,10 @@
         -->
         <avro.version>1.11.3</avro.version>
         <spark.version>3.5.0</spark.version>
-        <hudi.version>1.1.1</hudi.version>
+
+        <hudi.version>1.2.0</hudi.version>
+        <lance.spark.version>0.4.0</lance.spark.version>
+
         <scala.binary.version>2.12</scala.binary.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 
@@ -152,13 +155,12 @@
         <dependency>
             <groupId>org.apache.hudi</groupId>
             <artifactId>hudi-spark3.5-bundle_2.12</artifactId>
-            <version>1.1.1</version>
+            <version>${hudi.version}</version>
             <exclusions>
                 <exclusion>
                     <groupId>org.apache.avro</groupId>
                     <artifactId>avro</artifactId>
                 </exclusion>
-                <!-- Prevent Hudi from overriding Spark's own Scala runtime -->
                 <exclusion>
                     <groupId>org.scala-lang</groupId>
                     <artifactId>scala-library</artifactId>
@@ -176,7 +178,14 @@
                     <groupId>org.apache.spark</groupId>
                     <artifactId>spark-sql_2.12</artifactId>
                 </exclusion>
+
             </exclusions>
+        </dependency>
+
+        <dependency>
+            <groupId>org.lance</groupId>
+            <artifactId>lance-spark-bundle-3.5_2.12</artifactId>
+            <version>${lance.spark.version}</version>
         </dependency>
 
         <!-- ── Delta ─────────────────────────────────────────────────────── -->

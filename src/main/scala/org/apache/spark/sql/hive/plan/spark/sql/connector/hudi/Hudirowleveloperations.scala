@@ -1,12 +1,13 @@
 package org.apache.spark.sql.hive.plan.spark.sql.connector.hudi
 
 
-import org.apache.hudi.AvroConversionUtils
+import org.apache.hudi.{AvroConversionUtils, HoodieSchemaConversionUtils}
 import org.apache.hudi.common.model.HoodieTableType
 import org.apache.hudi.common.table.HoodieTableMetaClient
 import org.apache.hudi.common.table.TableSchemaResolver
 import org.apache.spark.sql.SparkSession
-import org.apache.spark.sql.connector.catalog.{SupportsRowLevelOperations}
+import org.apache.spark.sql.avro.SchemaConverters
+import org.apache.spark.sql.connector.catalog.SupportsRowLevelOperations
 import org.apache.spark.sql.connector.expressions.{FieldReference, NamedReference}
 import org.apache.spark.sql.connector.read.ScanBuilder
 import org.apache.spark.sql.connector.write.{LogicalWriteInfo, RowLevelOperation, RowLevelOperationBuilder, RowLevelOperationInfo, WriteBuilder}
@@ -78,16 +79,14 @@ abstract class HudiBaseRowLevelOperation(
 
   protected lazy val tableSchema: StructType = {
     val resolver = new TableSchemaResolver(metaClient)
-    AvroConversionUtils.convertAvroSchemaToStructType(
-      resolver.getTableAvroSchemaWithoutMetadataFields
-    )
+    HoodieSchemaConversionUtils.convertHoodieSchemaToStructType(
+      resolver.getTableSchema(false)) // without _hoodie_* fields
   }
 
   protected lazy val tableSchemaWithMeta: StructType = {
     val resolver = new TableSchemaResolver(metaClient)
-    AvroConversionUtils.convertAvroSchemaToStructType(
-      resolver.getTableAvroSchema(false)
-    )
+    HoodieSchemaConversionUtils.convertHoodieSchemaToStructType(
+      resolver.getTableSchema(true)) // with _hoodie_* fields
   }
 
   override def newScanBuilder(options: CaseInsensitiveStringMap): ScanBuilder = {
